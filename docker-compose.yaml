@@ -2,6 +2,9 @@ services:
   backend:
     build: ./backend
     container_name: backend-test-task-app
+    environment:
+      - DB_HOST=database_test_task
+      - DB_PORT=5432
     env_file:
       - backend/.env
     ports:
@@ -23,7 +26,7 @@ services:
     networks:
       - app-network
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d telegram_app_db"]
+      test: ["CMD-SHELL", "pg_isready -U postgres -d test_task_db"]
       interval: 5s
       timeout: 5s
       retries: 10

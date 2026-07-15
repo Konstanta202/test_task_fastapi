@@ -9,6 +9,7 @@ dependencies = [
     "asyncpg>=0.31.0",
     "faker>=40.28.1",
     "fastapi[all]>=0.139.0",
+    "greenlet>=3.5.3",
     "httpx>=0.28.1",
     "pydantic-settings>=2.14.2",
     "pytest>=9.1.1",
