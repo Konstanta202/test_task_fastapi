@@ -1,6 +1,9 @@
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy import text
+from typing import AsyncGenerator
+from sqlalchemy.exc import SQLAlchemyError
+from fastapi import HTTPException, status
 from app.core.config import settings
 
 
@@ -27,3 +30,27 @@ async def check_connection():
     except Exception as e:
         print(f"Data Base not connect: {e}")
         return False
+
+
+async def get_db() -> AsyncGenerator:
+    async with AsyncSessionLocal() as session:
+        try:
+            yield session
+            await session.commit()
+        except SQLAlchemyError as e:
+            await session.rollback()
+            raise HTTPException(
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                detail=f"Database error: {str(e)}"
+            )
+        except HTTPException:
+            await session.rollback()
+            raise
+        except Exception as e:
+            await session.rollback()
+            raise HTTPException(
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                detail=f"Internal server error: {str(e)}"
+            )
+        finally:
+            await session.close()
